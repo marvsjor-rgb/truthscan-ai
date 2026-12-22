@@ -1,0 +1,12 @@
+{
+  "name": "truthscan-ai-next-level",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TruthScan AI starter with manual MTN/Airtel Mobile Money payment verification",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
