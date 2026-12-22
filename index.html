@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TruthScan AI</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#eaf0ff;background:#0b1020}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#18244a,#0b1020 55%);min-height:100vh}
+main{max-width:850px;margin:auto;padding:28px 16px 60px}.brand{font-size:13px;letter-spacing:2px;color:#9eb2ff;font-weight:800}
+h1{font-size:clamp(32px,7vw,52px);margin:10px 0}.sub{color:#aeb9d4;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:24px 0}
+.card{background:#151e36;border:1px solid #2c3a5d;border-radius:18px;padding:20px}
+.price{font-size:30px;font-weight:850;margin:10px 0}.muted{color:#aeb9d4;font-size:14px;line-height:1.5}
+button{border:0;border-radius:11px;padding:13px 17px;font-weight:800;background:#91aaff;color:#10182d;cursor:pointer}
+button.secondary{background:#263657;color:#eaf0ff}button:disabled{opacity:.5;cursor:not-allowed}
+input,select{width:100%;padding:13px;border:1px solid #3a4a70;border-radius:10px;background:#0d1529;color:#fff;margin:7px 0 14px;font-size:16px}
+label{font-size:13px;color:#c4cde2;font-weight:700}.hidden{display:none}.notice{padding:13px;border-radius:10px;background:#202d4b;color:#dce6ff;margin-top:12px}
+.network{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.network button{flex:1;min-width:120px}
+.steps{padding-left:20px;color:#c5cee3;line-height:1.7}.footer{margin-top:30px;color:#7786a8;font-size:12px}
+</style>
+</head>
+<body><main>
+<div class="brand">TRUTHSCAN AI</div>
+<h1>Know what you're looking at.</h1>
+<p class="sub">A starter workspace for checking text, images and videos. Choose a plan below. Detector analysis is a demo until real detection services are connected.</p>
+<div class="grid">
+ <section class="card"><div class="brand">FREE PLAN</div><div class="price">UGX 0</div><p class="muted">Basic access while you explore TruthScan AI.</p><ul class="muted"><li>Text, image and video upload interface</li><li>Basic demo guidance</li></ul><button class="secondary" onclick="document.getElementById('checker').scrollIntoView({behavior:'smooth'})">Try the demo</button></section>
+ <section class="card"><div class="brand">PREMIUM PLAN</div><div class="price">UGX 10,000<span style="font-size:14px"> / month</span></div><p class="muted">Premium access is enabled after your payment is manually checked.</p><ul class="muted"><li>Premium membership request</li><li>Payment review by the administrator</li></ul><button onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">Get Premium</button></section>
+</div>
+<section class="card" id="checkout">
+<h2>Premium payment</h2><p class="muted">Choose the mobile money network you want to use. Send exactly UGX 10,000 to the displayed number, then submit your transaction reference. Do not submit your PIN or OTP.</p>
+<div class="network"><button type="button" onclick="choose('mtn')">MTN Mobile Money</button><button type="button" class="secondary" onclick="choose('airtel')">Airtel Money</button></div>
+<div id="payDetails" class="notice hidden"></div>
+<form id="paymentForm" class="hidden">
+<label for="customerName">Your name</label><input id="customerName" maxlength="80" required placeholder="Name used for payment">
+<label for="customerPhone">Your phone number</label><input id="customerPhone" maxlength="24" required placeholder="e.g. 07XXXXXXXX">
+<label for="transactionRef">Mobile Money transaction reference</label><input id="transactionRef" maxlength="40" required placeholder="Enter transaction ID from the SMS">
+<button type="submit">Submit payment for verification</button>
+</form><div id="paymentMessage" class="notice hidden" aria-live="polite"></div>
+</section>
+<section class="card" id="checker" style="margin-top:16px"><h2>Detection workspace</h2><p class="muted">Choose the type of content. This starter shows the interface only; it does not yet determine whether content was AI-generated.</p>
+<label for="kind">Content type</label><select id="kind"><option>Text</option><option>Image</option><option>Video</option></select>
+<label for="content">Paste text or describe the file you want to check</label><input id="content" placeholder="Paste text or enter a short note">
+<div class="notice">Demo status: real AI text/image/video detection providers have not yet been connected.</div>
+</section>
+<p class="footer">Payments are manually reviewed. Submitting a reference does not automatically activate Premium. TruthScan AI does not request your mobile money PIN or OTP.</p>
+</main>
+<script>
+let selectedNetwork = null;
+const numbers = {mtn:"0767562119",airtel:"0705375346"};
+function choose(network){
+ selectedNetwork=network;
+ const label=network==="mtn"?"MTN Mobile Money":"Airtel Money";
+ document.getElementById("payDetails").classList.remove("hidden");
+ document.getElementById("payDetails").innerHTML="<strong>"+label+"</strong><br>Pay UGX 10,000 to <strong>"+numbers[network]+"</strong><br>Account name: <strong>Nsengimana Marvine</strong>";
+ document.getElementById("paymentForm").classList.remove("hidden");
+ document.getElementById("paymentMessage").classList.add("hidden");
+}
+document.getElementById("paymentForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const msg=document.getElementById("paymentMessage");msg.classList.remove("hidden");msg.textContent="Submitting…";
+ const body={customerName:document.getElementById("customerName").value,customerPhone:document.getElementById("customerPhone").value,transactionRef:document.getElementById("transactionRef").value,network:selectedNetwork};
+ try{
+  const r=await fetch("/api/payments/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"Could not submit.");
+  msg.textContent=data.message+" Reference ID: "+data.paymentId;
+  e.target.reset();
+ }catch(err){msg.textContent=err.message;}
+});
+</script></body></html>
